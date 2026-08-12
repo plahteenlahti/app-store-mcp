@@ -1,0 +1,78 @@
+{
+  "name": "@perttu/app-store-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for searching and inspecting apps on Apple's App Store",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "app-store-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "prebuild": "node scripts/clean.mjs",
+    "build": "tsc --project tsconfig.build.json",
+    "postbuild": "node scripts/mark-executable.mjs",
+    "dev": "tsx src/cli.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run lint && npm run format:check",
+    "prepublishOnly": "npm run check && npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plahteenlahti/app-store-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/plahteenlahti/app-store-mcp/issues"
+  },
+  "homepage": "https://github.com/plahteenlahti/app-store-mcp#readme",
+  "keywords": [
+    "app-store",
+    "apple",
+    "ios",
+    "macos",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "author": "Perttu Lähteenlahti",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "@perttu/app-store-scraper": "^2.0.3",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.8.1",
+    "prettier": "^3.9.6",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.67.0",
+    "vitest": "^4.1.10"
+  }
+}
