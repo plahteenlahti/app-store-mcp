@@ -1,6 +1,6 @@
 # @perttu/app-store-mcp
 
-An MCP server for looking up apps, reviews, ratings, charts, privacy details, and version history on Apple's App Store. It is built on [`@perttu/app-store-scraper`](https://www.npmjs.com/package/@perttu/app-store-scraper) and does not require an API key.
+An MCP server for looking up apps, reviews, ratings, charts, in-app purchases, privacy details, and version history on Apple's App Store. It is built on [`@perttu/app-store-scraper`](https://www.npmjs.com/package/@perttu/app-store-scraper) and does not require an API key.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ You do not need to install the package globally. Add this to your MCP client's s
 }
 ```
 
-Restart the client after changing its configuration. It should discover ten tools whose names begin with `app_store_`.
+Restart the client after changing its configuration. It should discover eleven tools whose names begin with `app_store_`.
 
 If your client cannot find `npx`, replace `npx` with its absolute path. Run `which npx` on macOS or Linux, or `where npx` on Windows, to find it.
 
@@ -36,18 +36,19 @@ Then use `app-store-mcp` as the command and omit the arguments array.
 
 ## Tools
 
-| Tool                        | What it returns                                                |
-| --------------------------- | -------------------------------------------------------------- |
-| `app_store_app`             | Full metadata for one app, addressed by track ID or bundle ID  |
-| `app_store_search`          | Keyword search results, with pagination and an IDs-only option |
-| `app_store_list`            | Ranked App Store collections, optionally filtered by category  |
-| `app_store_developer`       | Apps published by a developer                                  |
-| `app_store_reviews`         | Recent or helpful reviews, up to page 10                       |
-| `app_store_ratings`         | Total rating count and the 1–5 star distribution               |
-| `app_store_similar`         | Apps related to a given app                                    |
-| `app_store_suggest`         | Autocomplete suggestions for a search term                     |
-| `app_store_privacy`         | Privacy labels and policy information                          |
-| `app_store_version_history` | Previous versions, dates, and release notes                    |
+| Tool                         | What it returns                                                |
+| ---------------------------- | -------------------------------------------------------------- |
+| `app_store_app`              | Full metadata for one app, addressed by track ID or bundle ID  |
+| `app_store_search`           | Keyword search results, with pagination and an IDs-only option |
+| `app_store_list`             | Ranked App Store collections, optionally filtered by category  |
+| `app_store_developer`        | Apps published by a developer                                  |
+| `app_store_reviews`          | Recent or helpful reviews, up to page 10                       |
+| `app_store_ratings`          | Total rating count and the 1–5 star distribution               |
+| `app_store_similar`          | Apps related to a given app                                    |
+| `app_store_suggest`          | Autocomplete suggestions for a search term                     |
+| `app_store_privacy`          | Privacy labels and policy information                          |
+| `app_store_version_history`  | Previous versions, dates, and release notes                    |
+| `app_store_in_app_purchases` | Top in-app purchase names and localized prices                 |
 
 Most tools accept a two-letter `country` code. The default is `us`. Tools backed by Apple's lookup and search APIs also accept a `lang` value such as `en-us`.
 
@@ -57,18 +58,19 @@ Every tool is read-only. Results are returned as both structured content and for
 
 `country` is optional and defaults to `us`. Use a two-letter store code such as `fi`, `gb`, or `jp`; uppercase codes are accepted too. `lang` is an optional locale such as `en-us`.
 
-| Tool                        | Required        | Optional                                                                 |
-| --------------------------- | --------------- | ------------------------------------------------------------------------ |
-| `app_store_app`             | `id` or `appId` | `country`, `lang`, `ratings`                                             |
-| `app_store_search`          | `term`          | `country`, `lang`, `num` (1–200), `page` (from 1), `idsOnly`             |
-| `app_store_list`            | —               | `country`, `lang`, `collection`, `category`, `num` (1–200), `fullDetail` |
-| `app_store_developer`       | `devId`         | `country`, `lang`                                                        |
-| `app_store_reviews`         | `id` or `appId` | `country`, `lang`, `page` (1–10), `sort`                                 |
-| `app_store_ratings`         | `id`            | `country`                                                                |
-| `app_store_similar`         | `id` or `appId` | `country`, `lang`                                                        |
-| `app_store_suggest`         | `term`          | `country`                                                                |
-| `app_store_privacy`         | `id`            | `country`                                                                |
-| `app_store_version_history` | `id`            | `country`                                                                |
+| Tool                         | Required        | Optional                                                                 |
+| ---------------------------- | --------------- | ------------------------------------------------------------------------ |
+| `app_store_app`              | `id` or `appId` | `country`, `lang`, `ratings`                                             |
+| `app_store_search`           | `term`          | `country`, `lang`, `num` (1–200), `page` (from 1), `idsOnly`             |
+| `app_store_list`             | —               | `country`, `lang`, `collection`, `category`, `num` (1–200), `fullDetail` |
+| `app_store_developer`        | `devId`         | `country`, `lang`                                                        |
+| `app_store_reviews`          | `id` or `appId` | `country`, `lang`, `page` (1–10), `sort`                                 |
+| `app_store_ratings`          | `id`            | `country`                                                                |
+| `app_store_similar`          | `id` or `appId` | `country`, `lang`                                                        |
+| `app_store_suggest`          | `term`          | `country`                                                                |
+| `app_store_privacy`          | `id`            | `country`                                                                |
+| `app_store_version_history`  | `id`            | `country`                                                                |
+| `app_store_in_app_purchases` | `id`            | `country`                                                                |
 
 `id`, `devId`, and `category` are numeric. `appId` is the bundle identifier, for example `com.apple.Pages`.
 
@@ -124,6 +126,20 @@ Useful development commands:
 npm test
 npm run check
 npm run build
+```
+
+## Agent skill
+
+The repository includes a concise [Agent Skills](https://agentskills.io) workflow at `skills/app-store-research`. It teaches agents to choose the narrowest tool, reuse identifiers, and avoid unnecessarily large responses.
+
+Codex and Claude Code discover it automatically while working in this repository through `.agents/skills` and `.claude/skills`. To use it in other projects, copy the canonical skill folder to your user skill directory:
+
+```sh
+# Codex
+cp -R skills/app-store-research ~/.agents/skills/
+
+# Claude Code
+cp -R skills/app-store-research ~/.claude/skills/
 ```
 
 ## Notes

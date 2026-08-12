@@ -1,0 +1,4 @@
+interface:
+  display_name: 'App Store Research'
+  short_description: 'Research apps, rankings, reviews, and privacy'
+  default_prompt: 'Use $app-store-research to research an App Store app efficiently.'

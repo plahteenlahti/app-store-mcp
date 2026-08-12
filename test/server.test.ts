@@ -76,6 +76,7 @@ describe('App Store MCP server', () => {
       'app_store_suggest',
       'app_store_privacy',
       'app_store_version_history',
+      'app_store_in_app_purchases',
     ]);
     expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   });
@@ -121,6 +122,38 @@ describe('App Store MCP server', () => {
     ]);
   });
 
+  it('returns lightweight chart entries when full detail is disabled', async () => {
+    const lightweightApp = {
+      id: 361309726,
+      appId: 'com.apple.Pages',
+      title: 'Pages',
+      icon: 'https://example.com/icon.png',
+      url: 'https://apps.apple.com/app/id361309726',
+      price: 0,
+      currency: 'USD',
+      free: true,
+      developer: 'Apple',
+      developerUrl: 'https://apps.apple.com/developer/id284417353',
+      developerId: 284417353,
+      genre: 'Productivity',
+      genreId: '6007',
+      released: '2010-04-01T00:00:00Z',
+    };
+    const list = vi.fn().mockResolvedValue([lightweightApp]);
+    const client = await connect({
+      scraper: { list },
+    });
+
+    const response = await client.callTool({
+      name: 'app_store_list',
+      arguments: { num: 5, fullDetail: false },
+    });
+
+    expect(list).toHaveBeenCalledWith({ num: 5, fullDetail: false });
+    expect(response.structuredContent).toEqual({ apps: [lightweightApp] });
+    expect(response.isError).not.toBe(true);
+  });
+
   it('wires every remaining scraper operation to structured MCP output', async () => {
     const review = {
       id: 'review-1',
@@ -136,7 +169,7 @@ describe('App Store MCP server', () => {
     };
     const scraper: Partial<AppStoreScraper> = {
       app: vi.fn<AppStoreScraper['app']>().mockResolvedValue(appFixture),
-      list: vi.fn<AppStoreScraper['list']>().mockResolvedValue([appFixture, appFixture]),
+      list: vi.fn().mockResolvedValue([appFixture, appFixture]),
       developer: vi.fn<AppStoreScraper['developer']>().mockResolvedValue([appFixture]),
       reviews: vi.fn<AppStoreScraper['reviews']>().mockResolvedValue([review]),
       ratings: vi.fn<AppStoreScraper['ratings']>().mockResolvedValue({
@@ -156,6 +189,9 @@ describe('App Store MCP server', () => {
           releaseNotes: 'Bug fixes.',
         },
       ]),
+      inAppPurchases: vi
+        .fn<AppStoreScraper['inAppPurchases']>()
+        .mockResolvedValue([{ title: 'Monthly subscription', price: '$4.99' }]),
     };
     const client = await connect({ scraper });
     const calls = [
@@ -187,6 +223,11 @@ describe('App Store MCP server', () => {
             },
           ],
         },
+      ],
+      [
+        'app_store_in_app_purchases',
+        { id: appFixture.id },
+        { purchases: [{ title: 'Monthly subscription', price: '$4.99' }] },
       ],
     ] as const;
 

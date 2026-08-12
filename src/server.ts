@@ -5,6 +5,7 @@ import {
   category,
   collection,
   developer,
+  inAppPurchases,
   list,
   markets,
   privacy,
@@ -30,6 +31,7 @@ export interface AppStoreScraper {
   search: typeof search;
   list: typeof list;
   developer: typeof developer;
+  inAppPurchases: typeof inAppPurchases;
   reviews: typeof reviews;
   ratings: typeof ratings;
   similar: typeof similar;
@@ -47,6 +49,7 @@ const defaultScraper: AppStoreScraper = {
   search,
   list,
   developer,
+  inAppPurchases,
   reviews,
   ratings,
   similar,
@@ -136,6 +139,24 @@ const appSchema = z.object({
   histogram: histogramSchema.optional(),
 });
 
+const listAppSchema = z.object({
+  id: z.number(),
+  appId: z.string(),
+  title: z.string(),
+  icon: z.string(),
+  url: z.string(),
+  price: z.number(),
+  currency: z.string(),
+  free: z.boolean(),
+  description: z.string().optional(),
+  developer: z.string(),
+  developerUrl: z.string(),
+  developerId: z.number().optional(),
+  genre: z.string(),
+  genreId: z.string(),
+  released: z.string(),
+});
+
 const reviewSchema = z.object({
   id: z.string(),
   userName: z.string(),
@@ -170,6 +191,11 @@ const versionSchema = z.object({
   versionDisplay: z.string(),
   releaseDate: z.string(),
   releaseNotes: z.string().optional(),
+});
+
+const inAppPurchaseSchema = z.object({
+  title: z.string(),
+  price: z.string(),
 });
 
 const readOnlyAnnotations = {
@@ -265,7 +291,7 @@ export function createAppStoreServer(options: AppStoreServerOptions = {}): McpSe
         num: z.number().int().min(1).max(200).optional().describe('Number of apps'),
         fullDetail: z.boolean().optional().describe('Fetch full metadata for every result'),
       }),
-      outputSchema: z.object({ apps: z.array(appSchema) }),
+      outputSchema: z.object({ apps: z.array(z.union([appSchema, listAppSchema])) }),
       annotations: readOnlyAnnotations,
     },
     (input) =>
@@ -376,6 +402,20 @@ export function createAppStoreServer(options: AppStoreServerOptions = {}): McpSe
     },
     (input) =>
       result(async () => ({ versions: await scraper.versionHistory(scraperOptions(input)) })),
+  );
+
+  server.registerTool(
+    'app_store_in_app_purchases',
+    {
+      title: 'Get In-App Purchases',
+      description:
+        "Get the top in-app purchases shown on an app's App Store page, with localized names and formatted prices.",
+      inputSchema: z.object({ id, country }),
+      outputSchema: z.object({ purchases: z.array(inAppPurchaseSchema) }),
+      annotations: readOnlyAnnotations,
+    },
+    (input) =>
+      result(async () => ({ purchases: await scraper.inAppPurchases(scraperOptions(input)) })),
   );
 
   return server;

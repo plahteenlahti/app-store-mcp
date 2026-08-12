@@ -16,6 +16,7 @@
   },
   "files": [
     "dist",
+    "skills",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -60,7 +61,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.0.0",
-    "@perttu/app-store-scraper": "^2.0.3",
+    "@perttu/app-store-scraper": "^2.1.0",
     "zod": "^4.2.0"
   },
   "devDependencies": {
