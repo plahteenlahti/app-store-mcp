@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>app-store-mcp: App Store data for Claude and ChatGPT</title>
+  <meta name="description" content="A free, open-source MCP server that connects Claude and ChatGPT to Apple's App Store. Search apps, read reviews, track charts, research app ideas. No API key." />
+  <link rel="canonical" href="https://app-store-mcp.perttu.dev/" />
+  <meta name="theme-color" content="#fcfcfd" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="app-store-mcp" />
+  <meta property="og:title" content="Ask the App Store anything" />
+  <meta property="og:description" content="An open-source MCP server that gives Claude and ChatGPT live access to Apple's App Store. Apps, reviews, ratings, and charts. No API key." />
+  <meta property="og:url" content="https://app-store-mcp.perttu.dev/" />
+  <meta property="og:image" content="https://app-store-mcp.perttu.dev/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="app-store-mcp: ask the App Store anything, from Claude or ChatGPT" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ask the App Store anything" />
+  <meta name="twitter:description" content="An open-source MCP server that gives Claude and ChatGPT live access to Apple's App Store. No API key." />
+  <meta name="twitter:image" content="https://app-store-mcp.perttu.dev/assets/og.png" />
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "app-store-mcp",
+    "alternateName": "@perttu/app-store-mcp",
+    "description": "An open-source MCP server that connects Claude, ChatGPT, and other MCP clients to Apple's App Store: app metadata, reviews, ratings, charts, privacy labels, and version history. No API key required.",
+    "url": "https://app-store-mcp.perttu.dev/",
+    "downloadUrl": "https://www.npmjs.com/package/@perttu/app-store-mcp",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Windows, Linux",
+    "softwareRequirements": "Node.js 20 or newer, an MCP client",
+    "license": "https://opensource.org/license/mit",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Perttu Lähteenlahti", "url": "https://github.com/plahteenlahti" },
+    "sameAs": ["https://github.com/plahteenlahti/app-store-mcp"]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need an Apple developer account or an API key?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. The server reads the same public endpoints the App Store website uses. Install it and start asking questions." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work with ChatGPT?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. ChatGPT's developer-mode connectors talk to MCP servers over HTTP, so you expose the server through a small bridge with a public URL. The ChatGPT setup tab on this page walks through it." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the data live?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every answer comes from a fresh request at the moment you ask. Nothing is cached, so ranks, ratings, and reviews are current." }
+      },
+      {
+        "@type": "Question",
+        "name": "What does it cost?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Nothing. It is MIT-licensed open source. Apple's endpoints are public, though Apple can rate-limit or change them without notice." }
+      },
+      {
+        "@type": "Question",
+        "name": "Which countries does it cover?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Any storefront. Pass a two-letter country code such as fi, gb, or jp to any tool. It defaults to the US store." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this affiliated with Apple?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. It is an independent open-source project. App Store is a trademark of Apple Inc." }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#install">Skip to setup instructions</a>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="app-store-mcp, back to top">
+        <img src="favicon.svg" alt="" width="26" height="26" />
+        app-store-mcp
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#install">Install</a>
+        <a href="#examples">Examples</a>
+        <a href="#tools">Tools</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="gh-link" href="https://github.com/plahteenlahti/app-store-mcp" rel="noopener">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#install">Get started</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Attention -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Ask the App&nbsp;Store <span class="accent">anything.</span></h1>
+          <p class="hero-sub">app-store-mcp gives Claude and ChatGPT live access to Apple's App&nbsp;Store. Search apps, read reviews, follow charts. No API key.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#install">Get started</a>
+            <a class="btn btn-ghost" href="https://github.com/plahteenlahti/app-store-mcp" rel="noopener">View on GitHub</a>
+          </div>
+        </div>
+        <div class="hero-demo">
+          <figure class="chat-card" aria-label="Example conversation">
+            <div class="chat-head">
+              <span>Claude</span>
+              <span class="conn">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>
+                app-store-mcp connected
+              </span>
+            </div>
+            <div class="chat-msg">
+              <div class="who">You</div>
+              <p class="quote">Which meditation apps have big audiences but unhappy users?</p>
+            </div>
+            <div class="tool-calls" aria-label="Tools the assistant called">
+              <span class="tool-chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>app_store_search</span>
+              <span class="tool-chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>app_store_ratings</span>
+              <span class="tool-chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>app_store_reviews</span>
+            </div>
+            <div class="chat-msg">
+              <div class="who">Claude</div>
+              <p class="answer">Three of the top ten have six-figure rating counts but average under 3.6 stars. Their one-star reviews agree on the reason: <strong>people love the content and hate the paywall.</strong></p>
+            </div>
+          </figure>
+          <p class="chat-caption">An example conversation. The tool calls are real.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live-catalog marquee -->
+    <section class="marquee-section" aria-label="Apps from today's top charts">
+      <p class="marquee-lead">Every public listing, chart, and review in the catalog. These icons are today's top free apps.</p>
+      <div class="marquee">
+        <div class="marquee-track" id="marqueeTrack">
+          <img src="assets/icons/app-03.png" alt="ChatGPT app icon" width="58" height="58" />
+          <img src="assets/icons/app-11.png" alt="Claude app icon" width="58" height="58" />
+          <img src="assets/icons/app-31.png" alt="Instagram app icon" width="58" height="58" />
+          <img src="assets/icons/app-16.png" alt="WhatsApp app icon" width="58" height="58" />
+          <img src="assets/icons/app-21.png" alt="TikTok app icon" width="58" height="58" />
+          <img src="assets/icons/app-10.png" alt="Google Gemini app icon" width="58" height="58" />
+          <img src="assets/icons/app-06.png" alt="Threads app icon" width="58" height="58" />
+          <img src="assets/icons/app-24.png" alt="Google Maps app icon" width="58" height="58" />
+          <img src="assets/icons/app-29.png" alt="Telegram app icon" width="58" height="58" />
+          <img src="assets/icons/app-12.png" alt="CapCut app icon" width="58" height="58" />
+          <img src="assets/icons/app-05.png" alt="Vinted app icon" width="58" height="58" />
+          <img src="assets/icons/app-17.png" alt="Gmail app icon" width="58" height="58" />
+          <img src="assets/icons/app-19.png" alt="X app icon" width="58" height="58" />
+          <img src="assets/icons/app-09.png" alt="Temu app icon" width="58" height="58" />
+          <img src="assets/icons/app-26.png" alt="Life360 app icon" width="58" height="58" />
+          <img src="assets/icons/app-33.png" alt="Google Chrome app icon" width="58" height="58" />
+          <img src="assets/icons/app-07.png" alt="Depop app icon" width="58" height="58" />
+          <img src="assets/icons/app-30.png" alt="Meta AI app icon" width="58" height="58" />
+          <img src="assets/icons/app-25.png" alt="Shop app icon" width="58" height="58" />
+          <img src="assets/icons/app-34.png" alt="Microsoft Outlook app icon" width="58" height="58" />
+          <img src="assets/icons/app-20.png" alt="Whatnot app icon" width="58" height="58" />
+          <img src="assets/icons/app-28.png" alt="Indeed app icon" width="58" height="58" />
+          <img src="assets/icons/app-14.png" alt="Google app icon" width="58" height="58" />
+          <img src="assets/icons/app-27.png" alt="Walmart app icon" width="58" height="58" />
+          <img src="assets/icons/app-32.png" alt="Microsoft Teams app icon" width="58" height="58" />
+          <img src="assets/icons/app-22.png" alt="Microsoft Authenticator app icon" width="58" height="58" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Interest: install -->
+    <section class="section section-alt" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Set up in under a minute.</h2>
+          <p>No account, no keys, no build step. Pick your client below; the server downloads and runs itself the first time your assistant calls it.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="MCP clients">
+          <button class="tab-btn" role="tab" id="tab-claude-code" aria-controls="panel-claude-code" aria-selected="true">Claude Code</button>
+          <button class="tab-btn" role="tab" id="tab-claude-desktop" aria-controls="panel-claude-desktop" aria-selected="false" tabindex="-1">Claude Desktop</button>
+          <button class="tab-btn" role="tab" id="tab-cursor" aria-controls="panel-cursor" aria-selected="false" tabindex="-1">Cursor</button>
+          <button class="tab-btn" role="tab" id="tab-chatgpt" aria-controls="panel-chatgpt" aria-selected="false" tabindex="-1">ChatGPT</button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-claude-code" aria-labelledby="tab-claude-code">
+          <p class="install-step">Run this in a terminal, then type <strong>/mcp</strong> inside Claude Code to confirm the server shows up.</p>
+          <div class="code-block">
+            <pre><code><span class="tok-cmd">claude</span> mcp add app-store -- npx -y @perttu/app-store-mcp</code></pre>
+            <button class="copy-btn" data-copy="claude mcp add app-store -- npx -y @perttu/app-store-mcp">Copy</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-claude-desktop" aria-labelledby="tab-claude-desktop" hidden>
+          <p class="install-step">Open <strong>Settings &rsaquo; Developer &rsaquo; Edit Config</strong>, add this to <strong>claude_desktop_config.json</strong>, and restart Claude.</p>
+          <div class="code-block">
+            <pre><code>{
+  <span class="tok-key">"mcpServers"</span>: {
+    <span class="tok-key">"app-store"</span>: {
+      <span class="tok-key">"command"</span>: <span class="tok-str">"npx"</span>,
+      <span class="tok-key">"args"</span>: [<span class="tok-str">"-y"</span>, <span class="tok-str">"@perttu/app-store-mcp"</span>]
+    }
+  }
+}</code></pre>
+            <button class="copy-btn" data-copy='{
+  "mcpServers": {
+    "app-store": {
+      "command": "npx",
+      "args": ["-y", "@perttu/app-store-mcp"]
+    }
+  }
+}'>Copy</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-cursor" aria-labelledby="tab-cursor" hidden>
+          <p class="install-step">Add this to <strong>~/.cursor/mcp.json</strong>, or paste it under <strong>Settings &rsaquo; MCP &rsaquo; Add new server</strong>.</p>
+          <div class="code-block">
+            <pre><code>{
+  <span class="tok-key">"mcpServers"</span>: {
+    <span class="tok-key">"app-store"</span>: {
+      <span class="tok-key">"command"</span>: <span class="tok-str">"npx"</span>,
+      <span class="tok-key">"args"</span>: [<span class="tok-str">"-y"</span>, <span class="tok-str">"@perttu/app-store-mcp"</span>]
+    }
+  }
+}</code></pre>
+            <button class="copy-btn" data-copy='{
+  "mcpServers": {
+    "app-store": {
+      "command": "npx",
+      "args": ["-y", "@perttu/app-store-mcp"]
+    }
+  }
+}'>Copy</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" hidden>
+          <p class="install-step">ChatGPT reaches connectors over the web, so the server needs a public address. Start a local bridge first:</p>
+          <div class="code-block">
+            <pre><code><span class="tok-cmd">npx</span> -y supergateway --stdio <span class="tok-str">"npx -y @perttu/app-store-mcp"</span> --port 8686</code></pre>
+            <button class="copy-btn" data-copy='npx -y supergateway --stdio "npx -y @perttu/app-store-mcp" --port 8686'>Copy</button>
+          </div>
+          <p class="install-step">Then expose port 8686 with a tunnel such as ngrok, and add the public <strong>/sse</strong> URL as a connector under <strong>Settings &rsaquo; Connectors &rsaquo; Advanced &rsaquo; Developer mode</strong>.</p>
+        </div>
+
+        <p class="install-note">Any MCP client that can launch a local stdio server works the same way, including VS Code, Zed, and Windsurf. You need Node 20 or newer.</p>
+      </div>
+    </section>
+
+    <!-- Interest: examples -->
+    <section class="section" id="examples">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Research that used to take an afternoon.</h2>
+          <p>You don't write API calls. You ask a question, and your assistant picks the right tools, makes the requests, and reads everything so you don't have to.</p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-cell cell-feature cell-dark">
+            <h3>Find the gap in a market</h3>
+            <p class="prompt"><q>Look at the top 50 habit trackers. Which ones are rated under four stars, and what do their one-star reviews complain about?</q></p>
+            <ul class="result-lines">
+              <li>Six apps with six-figure audiences average under 3.8</li>
+              <li><q>Lost three years of streaks after the update</q></li>
+              <li><q>Widgets stopped syncing and support never answered</q></li>
+              <li>Nobody has a working offline mode</li>
+            </ul>
+            <div class="cell-tools">
+              <span class="mini-chip">app_store_list</span>
+              <span class="mini-chip">app_store_ratings</span>
+              <span class="mini-chip">app_store_reviews</span>
+            </div>
+          </article>
+
+          <article class="bento-cell cell-w2">
+            <h3>Watch a competitor</h3>
+            <p class="prompt"><q>What has Duolingo shipped in its last five updates, and how did users react?</q></p>
+            <div class="cell-tools">
+              <span class="mini-chip">app_store_version_history</span>
+              <span class="mini-chip">app_store_reviews</span>
+            </div>
+          </article>
+
+          <article class="bento-cell cell-w2 cell-tint">
+            <h3>Check the pricing</h3>
+            <p class="prompt"><q>What do the top grossing meditation apps actually charge for subscriptions?</q></p>
+            <div class="cell-tools">
+              <span class="mini-chip">app_store_list</span>
+              <span class="mini-chip">app_store_in_app_purchases</span>
+            </div>
+          </article>
+
+          <article class="bento-cell cell-w3">
+            <h3>Mine the search box</h3>
+            <p class="prompt"><q>What does the store suggest after &ldquo;sleep&rdquo;, and who ranks first for each phrase?</q></p>
+            <div class="cell-tools">
+              <span class="mini-chip">app_store_suggest</span>
+              <span class="mini-chip">app_store_search</span>
+            </div>
+          </article>
+
+          <article class="bento-cell cell-w3">
+            <h3>Read the privacy label</h3>
+            <p class="prompt"><q>What data does CapCut say it collects, and is any of it linked to identity?</q></p>
+            <div class="cell-tools">
+              <span class="mini-chip">app_store_privacy</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desire: scrubbed statement -->
+    <section class="statement" aria-label="Why it matters">
+      <div class="wrap">
+        <p id="scrubStatement">Somewhere in a million one&#8209;star reviews is the app someone wishes existed. <span class="em">Now you can ask.</span></p>
+      </div>
+    </section>
+
+    <!-- Desire: pinned walkthrough -->
+    <section class="section section-alt" id="walkthrough">
+      <div class="wrap walk-grid">
+        <div class="walk-sticky">
+          <h2>From category to app idea in four questions.</h2>
+          <p>The loop indie developers run with it: start wide, find the apps users feel stuck with, then read exactly why they stay unhappy.</p>
+          <a class="btn btn-primary" href="#install">Get started</a>
+        </div>
+        <div class="walk-steps" id="walkSteps">
+          <div class="walk-rail" aria-hidden="true"><div class="walk-rail-fill" id="railFill"></div></div>
+
+          <article class="step-card">
+            <h3><span class="n">01</span>Map the field</h3>
+            <p>One question returns the whole chart, with names, ratings, and rating counts attached.</p>
+            <div class="step-snippet">
+              <p class="u">List the top 100 free Health &amp; Fitness apps with their ratings.</p>
+              <div class="chips"><span class="mini-chip">app_store_list</span></div>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <h3><span class="n">02</span>Find the stuck users</h3>
+            <p>A big audience with a low average means demand is proven and the current options disappoint.</p>
+            <div class="step-snippet">
+              <p class="u">Which of those have over 10,000 ratings but average under 3.8?</p>
+              <p class="tok-dim" style="margin-top:8px">No new requests here. The model filters what it already fetched.</p>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <h3><span class="n">03</span>Read the pain</h3>
+            <p>Complaints cluster fast. A few pages in, you know the top three failures by heart.</p>
+            <div class="step-snippet">
+              <p class="u">Pull recent one-star reviews for the worst three. What keeps coming up?</p>
+              <div class="chips"><span class="mini-chip">app_store_reviews</span><span class="mini-chip">app_store_ratings</span></div>
+            </div>
+          </article>
+
+          <article class="step-card">
+            <h3><span class="n">04</span>Build what's missing</h3>
+            <p>You're not guessing anymore. You're answering feature requests people already wrote down, in public, with dates on them.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interest: tools reference -->
+    <section class="section" id="tools">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Eleven tools. One server. No keys.</h2>
+          <p>Everything is read-only and comes back as structured JSON alongside formatted text, so any MCP client gets a response it can use.</p>
+        </div>
+
+        <div class="tools-grid">
+          <article class="tool-card"><span class="name">app_store_app</span><p>The full listing for one app, by track ID or bundle ID.</p></article>
+          <article class="tool-card"><span class="name">app_store_search</span><p>Keyword search with pagination, or IDs only for follow-up calls.</p></article>
+          <article class="tool-card"><span class="name">app_store_list</span><p>Top free, paid, and grossing charts, filterable by category.</p></article>
+          <article class="tool-card"><span class="name">app_store_reviews</span><p>Recent or most helpful reviews, up to ten pages deep.</p></article>
+          <article class="tool-card"><span class="name">app_store_ratings</span><p>Total count and the full one-to-five star distribution.</p></article>
+          <article class="tool-card"><span class="name">app_store_developer</span><p>Every app published by a single developer.</p></article>
+          <article class="tool-card"><span class="name">app_store_similar</span><p>The apps the store lists alongside a given one.</p></article>
+          <article class="tool-card"><span class="name">app_store_suggest</span><p>Autocomplete suggestions for a search term.</p></article>
+          <article class="tool-card"><span class="name">app_store_privacy</span><p>Privacy labels: what an app collects and how it's linked.</p></article>
+          <article class="tool-card"><span class="name">app_store_version_history</span><p>Past versions with dates and release notes.</p></article>
+          <article class="tool-card"><span class="name">app_store_in_app_purchases</span><p>Top in-app purchase names with localized prices.</p></article>
+          <article class="tool-card info"><span class="name">Every storefront</span><p>Add a two-letter country code like fi, gb, or jp to any call. Defaults to the US store.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Common questions.</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Do I need an Apple developer account or an API key?<span class="indicator" aria-hidden="true"></span></summary>
+            <p class="a">No. The server reads the same public endpoints the App Store website uses. Install it and start asking questions.</p>
+          </details>
+          <details>
+            <summary>Does it work with ChatGPT?<span class="indicator" aria-hidden="true"></span></summary>
+            <p class="a">Yes. ChatGPT's developer-mode connectors talk to MCP servers over HTTP, so you expose the server through a small bridge with a public URL. The <a href="#install">ChatGPT tab above</a> walks through it.</p>
+          </details>
+          <details>
+            <summary>Is the data live?<span class="indicator" aria-hidden="true"></span></summary>
+            <p class="a">Yes. Every answer comes from a fresh request at the moment you ask. Nothing is cached, so ranks, ratings, and reviews are current.</p>
+          </details>
+          <details>
+            <summary>What does it cost?<span class="indicator" aria-hidden="true"></span></summary>
+            <p class="a">Nothing. It's MIT-licensed open source. Apple's endpoints are public, though Apple can rate-limit or change them without notice.</p>
+          </details>
+          <details>
+            <summary>Which countries does it cover?<span class="indicator" aria-hidden="true"></span></summary>
+            <p class="a">Any storefront. Pass a two-letter country code such as fi, gb, or jp to any tool. It defaults to the US store.</p>
+          </details>
+          <details>
+            <summary>Is this affiliated with Apple?<span class="indicator" aria-hidden="true"></span></summary>
+            <p class="a">No. It's an independent open-source project. App Store is a trademark of Apple Inc.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Action -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-cta">
+        <h2>Your next app is hiding in a one-star review.</h2>
+        <p>Free, open source, MIT licensed. Install it once, and every question about the App Store becomes a thirty-second answer.</p>
+        <div class="footer-actions">
+          <div class="code-block">
+            <pre><code><span class="tok-cmd">npx</span> -y @perttu/app-store-mcp</code></pre>
+            <button class="copy-btn" data-copy="npx -y @perttu/app-store-mcp">Copy</button>
+          </div>
+          <a class="btn btn-dark-ghost" href="https://github.com/plahteenlahti/app-store-mcp" rel="noopener">View on GitHub</a>
+        </div>
+      </div>
+      <div class="footer-base">
+        <nav class="footer-links" aria-label="Project links">
+          <a href="https://github.com/plahteenlahti/app-store-mcp" rel="noopener">GitHub</a>
+          <a href="https://www.npmjs.com/package/@perttu/app-store-mcp" rel="noopener">npm</a>
+          <a href="https://github.com/plahteenlahti/app-store-mcp/issues" rel="noopener">Report an issue</a>
+          <a href="https://github.com/plahteenlahti/app-store-mcp/blob/main/LICENSE" rel="noopener">MIT license</a>
+        </nav>
+        <p class="footer-fine">Built by <a href="https://github.com/plahteenlahti" rel="noopener">Perttu Lähteenlahti</a>. Not affiliated with or endorsed by Apple Inc. App Store is a trademark of Apple Inc. App icons belong to their respective owners.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/ScrollTrigger.min.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>
